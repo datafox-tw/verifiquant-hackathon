@@ -3,8 +3,9 @@
 **2026 臺大 × 華南 金融科技黑客松 · 賽道二 AI for Trust & Safety（AI 金融信任與安全）**
 
 [▶ 線上 demo](https://verifiquant.com/hackathon) ·
-[3 分鐘介紹影片](media/verifiquant_hackathon.mp4) ·
-[一頁簡報（PDF）](media/verifiquant_onepager.pdf)
+[3 分鐘介紹影片（YouTube）](https://www.youtube.com/watch?v=Jbc00TreqEU) ·
+[一頁簡報（PDF）](media/verifiquant_onepager.pdf) ·
+[影片 MP4 檔](media/verifiquant_hackathon.mp4)
 
 ![VerifiQuant 一頁簡報](media/verifiquant_onepager.png)
 
@@ -100,6 +101,7 @@ media/                     介紹影片、一頁簡報
 - 影片與網站中的銀行和客戶情境都是示意，不是華南銀行實際採用的系統或業務數據。
 - 本 repo 的程式碼取自開發 repo [datafox-tw/VerifiQuant](https://github.com/datafox-tw/VerifiQuant/tree/a35688e)（`harness-demo` 分支，commit `a35688e`）。
 
-## 團隊
+## 團隊：資料星探
 
-〔隊名／成員〕
+- 柯宥圻（台大資科碩二）
+- 張騉翔（台大資科博二）
