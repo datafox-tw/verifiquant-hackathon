@@ -1,0 +1,105 @@
+{% extends "hk/base.html" %}
+{% block title %}白盒 · VerifiQuant{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="wrap narrow">
+    <span class="tier-chip"><span class="dot white"></span>等級二 · 白盒 <span class="status live">v0 示範與即時</span></span>
+    <h1>讓 AI 交代每一個財務決定</h1>
+    <p class="lead only-pro">AI 解釋自己在做什麼，仍然是黑盒：解釋可以聽起來合理，卻和程式實際做的事不一致。白盒不採信解釋。它要求 AI 把每個財務決定寫成一本決策帳本，綁到實作它的那一行程式，再用重跑去驗證每一條是真的。</p>
+    <p class="lead only-learn">AI 說它是怎麼算的，你沒辦法確認那是真的。白盒的做法是要 AI 把每個決定寫下來，例如月初還是月底存，然後我們把那個決定改掉重算一次，看答案是不是真的跟著變。會變，才代表它沒有亂寫。</p>
+  </div>
+</section>
+
+<section class="section" id="console">
+  <div class="wrap">
+    <h2>自己試</h2>
+    <p class="sub only-pro">程式是人工撰寫的替身，各自重現一種 AI 常見的問題。翻轉、重跑、檢查與黑盒卡片全部是真的，不呼叫任何模型。你按下的每個決定，都會用驗證那一行的同一個運算子改寫程式，再重跑一次。切到即時 Gemini，程式與帳本改由 Gemini 現場撰寫，檢查方式完全相同。</p>
+    <p class="sub only-learn">先選一個例子。系統會把 AI 寫的程式和它交代的決定攤開。需要你決定的地方會出現按鈕，每個選項旁邊都是用程式實際算出來的答案。</p>
+
+    <div class="wb-modes" role="tablist" aria-label="模式">
+      <button type="button" role="tab" class="wb-mode active" data-wbmode="scripted" aria-selected="true">示範例子</button>
+      <button type="button" role="tab" class="wb-mode" data-wbmode="live" aria-selected="false">即時 Gemini</button>
+    </div>
+
+    <div class="wb-cases" id="wb-cases" role="tablist" aria-label="例子"></div>
+
+    <div class="panel wb-live" id="wb-live" hidden>
+      <label for="wb-live-q" class="eyebrow">你的問題（定期定額終值、房貸月付、年均成長率、淨現值）</label>
+      <textarea id="wb-live-q" maxlength="300" placeholder="每月存 5,000 元，年利率 2%，存 10 年，最後有多少？"></textarea>
+      <div class="examples" id="wb-live-examples">
+        <button type="button" class="chip">每月存 3,000 元，年利率 1.8%，存 20 年，最後有多少？</button>
+        <button type="button" class="chip">每年年初存 10 萬元，年利率 3%，連續存 5 年，5 年後帳戶裡有多少？</button>
+        <button type="button" class="chip">房貸 800 萬元，年利率 2.2%，貸款 30 年，每月要繳多少？</button>
+        <button type="button" class="chip">3 年前花 50 萬元買的股票，現在值 68 萬元，年化報酬率是多少？</button>
+        <button type="button" class="chip">今天投資 200 萬元，未來 4 年每年回收 60 萬元，淨現值是多少？</button>
+        <button type="button" class="chip">明天台積電會漲嗎？</button>
+      </div>
+      <div><button type="button" class="btn btn-primary" id="wb-live-run">讓 Gemini 寫程式與帳本</button> <span class="note" id="wb-live-note"></span></div>
+      <p class="note">Gemini 只呼叫一次：選題型並寫出程式與帳本。之後的翻轉、重跑、檢查與你的每個決定都是確定性程式。被退件或沒通過卡片時，可以讓它依理由重寫一次。</p>
+    </div>
+
+    <div class="wb-stage" id="wb-stage" aria-live="polite">
+      <p class="note"><span class="spinner"></span>載入中…</p>
+    </div>
+
+    <div class="teach only-learn" style="margin-top:18px">
+      <span class="tag">教學</span>
+      <h3>怎麼看這個畫面</h3>
+      <p>程式裡<b>紫色</b>的行，是 AI 有交代的決定。<b>黃色</b>的行，是會改變答案、AI 卻沒交代的地方。帳本每一條都會被翻過來重算一次：答案有變，才算這條交代是真的。最後只有每個決定都有來源，也就是題目、你或審核者，系統才會給出答案。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap narrow stack">
+    <h2>為什麼需要白盒</h2>
+    <p class="only-pro">只看輸出的檢查，看不見慣例。正確和錯誤的慣例，算出來的數字一樣合理。我們在 62 份 AI 寫的金融程式上，對慣例做了 1,153 個突變再重跑：只看輸出的各層檢查合計只抓到 21.2%。年化用 252 天或 365 天、對數或簡單報酬這類慣例，只抓到 4% 到 6%。</p>
+    <p class="only-learn">很多錯誤從答案本身看不出來。月初存和月底存，兩個答案都很像真的。要抓到這種錯，只能去看 AI 在計算過程中做了什麼決定。</p>
+    <p>上面的例子裡也看得到：宣稱月底、實際算月初的那份程式，黑盒卡片的不變量全部通過，因為卡片沒有釘住付款時點。抓到它的是帳本。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>五條檢查規則</h2>
+    <p class="sub">驗證全部是確定性的程式，沒有模型參與。帳本是 AI 寫在程式裡的，所以不會和程式脫節。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>規則</th><th>做法</th><th>沒通過時</th><th>例子</th></tr></thead>
+        <tbody>
+          <tr><td><b>閘門</b></td><td>慣例軸與選項要在詞彙表內。錨點必須出現在帳本以外的程式碼。引用題目必須逐字。只有人的操作能把來源標成使用者或審核者。</td><td>退件</td><td>AI 把來源寫成使用者</td></tr>
+          <tr><td><b>矛盾</b></td><td>錨點讀起來和宣告相反，例如宣告月底存，錨點卻是月初的寫法。</td><td>退件，唯一的硬判定</td><td>宣稱月底，實際算月初</td></tr>
+          <tr><td><b>承重</b></td><td>把錨點處的選擇翻轉再重跑，輸出必須改變。</td><td>錨在無關的程式碼上</td><td>宣告錨在只用來顯示的程式碼</td></tr>
+          <tr><td><b>依據</b></td><td>宣告自己假設，但題目其實談到了這件事。</td><td>送審</td><td>題目寫了月初，AI 卻自己假設</td></tr>
+          <tr><td><b>沉默決策</b></td><td>能翻轉、會改變輸出、卻沒有任何宣告涵蓋的位置。</td><td>要求補宣告</td><td>沒交代的四捨五入</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:12px">詞彙表裡的每一條慣例軸，都對應一個可以翻轉它的運算子。沒有運算子的軸，沒人能驗證，所以不收。v0 的詞彙表：利率單位、期利率換算、付款時點、複利方式、四捨五入。</p>
+    <div class="teach only-learn" style="margin-top:18px">
+      <span class="tag">教學</span>
+      <h3>工作底稿的比喻</h3>
+      <p>請會計做帳時，你會要他附工作底稿，寫清楚每個判斷。白盒做的是同一件事，只是多了一步：每一條判斷，我們都會改掉重算一次。如果改了答案沒變，那條判斷就是寫好看的。如果有個地方改了答案會變，底稿上卻沒寫，那就是他沒交代的判斷。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap narrow stack">
+    <h2>目前的狀態</h2>
+    <ul class="plain">
+      <li><b>已完成：</b>八個示範例子，涵蓋五條規則與數字出處。即時 Gemini 模式：模型只呼叫一次寫程式與帳本，被退件時可依理由重寫一次。人可以同意、改選、補宣告、補數字，程式依同一個運算子改寫後重跑。黑盒卡片的不變量同時執行。輸出採用統一格式 <code>vq.assurance/v0</code>。</li>
+      <li><b>安全：</b>Gemini 寫的程式先過靜態檢查才執行，只能用 math 與 list、dict 的基本方法，不能碰以 __ 開頭的名稱。執行在獨立的子行程，有 CPU 與記憶體上限，看不到伺服器的環境變數。</li>
+      <li><b>範圍：</b>定期定額終值、房貸月付、年均成長率、淨現值，與黑盒相同的四張卡。</li>
+      <li><b>下一步：</b>在固定題組上量 Gemini 的帳本：會改變答案的決定交代了幾成，宣告和程式對不上又被抓到幾次。</li>
+    </ul>
+    <p class="note only-pro">同一套驗證器先前在另一個專案試跑過一次：8 題程式任務，57 條宣告裡 37 條通過閘門，可以翻轉的 20 條全部承重，沒有矛盾。它還沒有抓到任何錯的答案。表現不好也會照實呈現。這一級要證明的是錯的決定看得見，不是分數更高。</p>
+    <div class="cta"><a class="btn btn-ghost" href="{{ url_for('hackathon.agent') }}#whitebox-api">用 API 呼叫</a><a class="btn btn-ghost" href="{{ url_for('hackathon.certified') }}">下一級：認證合約</a></div>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('hackathon.static', filename='whitebox.js', v=asset_version) }}"></script>
+{% endblock %}

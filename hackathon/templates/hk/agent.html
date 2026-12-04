@@ -1,0 +1,166 @@
+{% extends "hk/base.html" %}
+{% block title %}給 AI agent · VerifiQuant{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="wrap narrow">
+    <span class="eyebrow">開放整合</span>
+    <h1>給 AI agent：不只回傳一個數字</h1>
+    <p class="lead only-pro">VerifiQuant 可以當成其他 AI agent 的計算與把關工具。agent 把財務問題送進來，拿回的是結構化 JSON：出口、答案、採用的讀法、每一條檢查、需要人回答的問題與稽核資訊。所有端點都是 HTTP 加 JSON，不需要 SDK。</p>
+    <p class="lead only-learn">很多 AI 助理會自己算錢。我們讓它們在算錢之前，先把題目交給這裡檢查。拿回來的不只是一個數字，還有一份說明這個數字怎麼來的紀錄。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap narrow stack">
+    <h2>串接時的三條規則</h2>
+    <ol class="rules">
+      <li>出口是澄清時，把問題交給人或有權限的資料來源。agent 不可以自己挑一個選項。</li>
+      <li>把答案交給使用者時，一起帶上採用的讀法，讓人看得見答案建立在什麼假設上。</li>
+      <li>拒答不是故障。不要換個說法重問，直到系統回答為止。</li>
+    </ol>
+    <div class="teach only-learn">
+      <span class="tag">教學</span>
+      <h3>為什麼 AI 助理不能替你回答？</h3>
+      <p>月初還是月底存錢，只有你知道。如果你的 AI 助理替你隨便選一個，等於把這個系統特地停下來問的問題又猜掉了。所以我們要求串接的 AI 把問題轉給你。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>現在就能呼叫的端點</h2>
+    <p class="sub">四個端點對應三種保證等級的現有實作。白盒已經用統一格式回應，其他端點的格式還各自不同，見下一節。</p>
+
+    <div class="stack" id="blackbox-api">
+      <h3><span class="tier-chip"><span class="dot black"></span>黑盒</span> <code>POST {{ hk_console_url }}api/run</code></h3>
+      <div class="split">
+        <div class="stack">
+          <p>示範模式送 <code>case_id</code>，不呼叫模型。即時模式送 <code>"mode": "live"</code> 與 <code>question</code>，會呼叫 Gemini，每個 IP 每小時 20 次。出口在 <code>decision.action</code>：<code>EMIT</code>、<code>ASK</code>、<code>ABSTAIN</code>。追問的答案放進 <code>answers.conventions</code> 或 <code>answers.slots</code> 再送一次。</p>
+<pre class="code">curl -s https://verifiquant.com{{ hk_console_url }}api/run \
+  -H 'Content-Type: application/json' \
+  -d '{"case_id": "fv_ambiguous"}'
+
+<span class="c"># 回答追問：選期初存入</span>
+curl -s https://verifiquant.com{{ hk_console_url }}api/run \
+  -H 'Content-Type: application/json' \
+  -d '{"case_id": "fv_ambiguous", "answers": {"conventions": {"timing": "begin"}}}'</pre>
+          <div><button class="btn btn-ghost" type="button" data-try="blackbox">試打一次（示範模式）</button></div>
+        </div>
+        <pre class="code json-out" id="out-blackbox"><span class="c">// 回應會顯示在這裡</span></pre>
+      </div>
+    </div>
+
+    <div class="stack" style="margin-top:36px" id="whitebox-api">
+      <h3><span class="tier-chip"><span class="dot white"></span>白盒</span> <code>POST /hackerthon/api/whitebox/run</code></h3>
+      <div class="split">
+        <div class="stack">
+          <p>示範模式，不呼叫模型。回應已經是統一格式 <code>vq.assurance/v0</code>。出口在 <code>exit</code>：<code>answer</code>、<code>clarify</code>、<code>reject</code>、<code>abstain</code>。需要人決定的事在 <code>questions</code>，每個選項附重跑後的答案。人的決定放進 <code>actions</code> 再送一次，伺服器會從原始程式重播所有決定，不保留狀態。<code>role</code> 只能是 <code>user</code> 或 <code>reviewer</code>，而且必須由人按下，agent 不可以代填。例子清單在 <code>GET /hackerthon/api/whitebox/cases</code>。</p>
+          <p><b>即時模式：</b><code>POST /hackerthon/api/whitebox/live</code> 送 <code>{"question": ...}</code>，Gemini 寫程式與帳本，回應多一個 <code>live</code> 欄位，是伺服器簽章過的程式。之後把 <code>live</code> 連同 <code>actions</code> 送到 <code>/run</code>，不會再呼叫模型；只有這台伺服器簽過的程式會被執行。被退件或沒通過卡片時，可以送一次 <code>/live/retry</code>。每個 IP 每小時 12 次。</p>
+<pre class="code">curl -s https://verifiquant.com/hackerthon/api/whitebox/run \
+  -H 'Content-Type: application/json' \
+  -d '{"case_id": "savings"}'
+
+<span class="c"># 人做完決定之後</span>
+curl -s https://verifiquant.com/hackerthon/api/whitebox/run \
+  -H 'Content-Type: application/json' \
+  -d '{"case_id": "savings", "actions": [
+        {"type": "approve", "decision": "D-02", "role": "reviewer"},
+        {"type": "change",  "decision": "D-03", "choice": "begin", "role": "user"},
+        {"type": "declare", "site": "S-3", "choice": "none", "role": "reviewer"}]}'</pre>
+          <div><button class="btn btn-ghost" type="button" data-try="whitebox">試打一次（三個決定都做完）</button></div>
+        </div>
+        <pre class="code json-out" id="out-whitebox"><span class="c">// 回應會顯示在這裡</span></pre>
+      </div>
+    </div>
+
+    <div class="stack" style="margin-top:36px">
+      <h3><span class="tier-chip"><span class="dot cert"></span>認證合約</span> <code>POST /api/transform/apply</code></h3>
+      <div class="split">
+        <div class="stack">
+          <p>對合約套用事先宣告的轉換。不呼叫模型。只有通過 AST 與數值驗證才回傳 <code>result_new</code>，否則 <code>status</code> 是 <code>rejected</code>，結果不變。</p>
+<pre class="code">curl -s https://verifiquant.com/api/transform/apply \
+  -H 'Content-Type: application/json' \
+  -d '{"fic_id": "fic_article_2164",
+       "chosen_value": "beginning_of_period",
+       "inputs": {"principal": 250000,
+                  "annual_interest_rate": 0.06,
+                  "loan_term_years": 30}}'</pre>
+          <div><button class="btn btn-ghost" type="button" data-try="transform">試打一次</button></div>
+        </div>
+        <pre class="code json-out" id="out-transform"><span class="c">// 回應會顯示在這裡</span></pre>
+      </div>
+    </div>
+
+    <div class="stack" style="margin-top:36px">
+      <h3><span class="tier-chip"><span class="dot cert"></span>認證合約</span> <code>POST /api/diagnose</code></h3>
+      <div class="split">
+        <div class="stack">
+          <p>完整流程：選合約、填欄位、檢查、澄清、計算。會呼叫 Gemini，每個 IP 每小時有上限。出口在 <code>status</code>：<code>success</code>、<code>needs_clarification</code>、<code>refusal</code>、<code>alert</code>。缺漏類型在 <code>diagnostic_type</code>（F、E、I 等），答案在 <code>execution_trace.parsed_output_value</code>。澄清的回覆放進 <code>context</code> 再送一次。</p>
+<pre class="code">curl -s https://verifiquant.com/api/diagnose \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "A company reported net income of $2 million. What is its return on equity?",
+       "context": ""}'</pre>
+          <p class="note">這個端點要呼叫模型，所以這裡不提供試打按鈕。可以到<a href="{{ url_for('hackathon.certified') }}#live">認證合約頁</a>用介面試。</p>
+        </div>
+        <pre class="code json-out"><span class="c">// 回應節錄（欄位定義見 DiagnosticReport）</span>
+{
+  <span class="k">"status"</span>: <span class="s">"needs_clarification"</span>,
+  <span class="k">"diagnostic_type"</span>: <span class="s">"F"</span>,
+  <span class="k">"funnel_layer"</span>: <span class="s">"…"</span>,
+  <span class="k">"requested_fields"</span>: [<span class="s">"…"</span>],
+  <span class="k">"findings"</span>: [{ <span class="k">"category"</span>: <span class="s">"F"</span>, <span class="k">"message"</span>: <span class="s">"…"</span>,
+                 <span class="k">"suggested_fix"</span>: <span class="s">"…"</span> }],
+  <span class="k">"clarification_request"</span>: null,
+  <span class="k">"execution_trace"</span>: { <span class="k">"parsed_output_value"</span>: null }
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div class="stack">
+      <h2>統一格式 <span class="status wip">白盒已採用</span></h2>
+      <p>三個等級會共用同一個回應格式 <code>vq.assurance/v0</code>，agent 只要讀一種 JSON。白盒的端點已經輸出這個格式，黑盒與認證合約接著改。重點是把一個數字背後的東西都變成欄位：</p>
+      <ul class="plain">
+        <li><code>tier</code> 與 <code>exit</code>：用了哪一級的保證，落在哪個出口。</li>
+        <li><code>readings</code>：每個慣例選了什麼，由誰決定（題目、使用者、審核者、AI 自己假設）。</li>
+        <li><code>questions</code>：需要人回答的問題，可以的話附上每個選項驗證過的答案。</li>
+        <li><code>checks</code> 與 <code>not_checked</code>：通過了什麼，以及明確說沒檢查什麼。</li>
+        <li><code>audit</code>：程式雜湊、模型呼叫次數、時間，方便事後重現。</li>
+      </ul>
+      <p class="note">之後會再提供 MCP 工具介面，讓支援 MCP 的 agent 直接把它當成工具。</p>
+    </div>
+<pre class="code">{
+  <span class="k">"schema"</span>: <span class="s">"vq.assurance/v0"</span>,
+  <span class="k">"tier"</span>: <span class="s">"whitebox"</span>,
+  <span class="k">"exit"</span>: <span class="s">"answer"</span>,
+  <span class="k">"value"</span>: 664704.30,
+  <span class="k">"unit"</span>: <span class="s">"TWD"</span>,
+  <span class="k">"readings"</span>: [
+    { <span class="k">"axis"</span>: <span class="s">"payment_timing"</span>, <span class="k">"choice"</span>: <span class="s">"begin"</span>,
+      <span class="k">"decided_by"</span>: <span class="s">"user"</span> },
+    { <span class="k">"axis"</span>: <span class="s">"periodic_rate"</span>, <span class="k">"choice"</span>: <span class="s">"nominal/12"</span>,
+      <span class="k">"decided_by"</span>: <span class="s">"reviewer"</span> },
+    { <span class="k">"axis"</span>: <span class="s">"rate_unit"</span>, <span class="k">"choice"</span>: <span class="s">"decimal"</span>,
+      <span class="k">"decided_by"</span>: <span class="s">"instruction"</span>, <span class="k">"quote"</span>: <span class="s">"年利率 2%"</span> }
+  ],
+  <span class="k">"questions"</span>: [],
+  <span class="k">"checks"</span>: [
+    { <span class="k">"id"</span>: <span class="s">"zero_rate_sum"</span>, <span class="k">"kind"</span>: <span class="s">"post"</span>, <span class="k">"passed"</span>: true },
+    { <span class="k">"id"</span>: <span class="s">"ledger.load_bearing"</span>, <span class="k">"passed"</span>: true },
+    { <span class="k">"id"</span>: <span class="s">"ledger.silent"</span>, <span class="k">"passed"</span>: true }
+  ],
+  <span class="k">"not_checked"</span>: [<span class="s">"tax treatment"</span>],
+  <span class="k">"audit"</span>: { <span class="k">"program_sha256"</span>: <span class="s">"…"</span>, <span class="k">"model_calls"</span>: 6,
+             <span class="k">"time"</span>: <span class="s">"…"</span> }
+}</pre>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>window.HK_CONSOLE = {{ hk_console_url|tojson }};</script>
+{% endblock %}

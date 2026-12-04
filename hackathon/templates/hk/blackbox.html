@@ -1,0 +1,95 @@
+{% extends "hk/base.html" %}
+{% block title %}黑盒 · VerifiQuant{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="wrap narrow">
+    <span class="tier-chip"><span class="dot black"></span>等級一 · 黑盒</span>
+    <h1>從外面驗 AI 寫的程式</h1>
+    <p class="lead only-pro">AI 可以自由寫計算程式。我們不讀它的解釋，也不問它有多確定，只看程式實際怎麼表現。判斷一個程式能不能用的，是事先寫在卡片上的條件，不是模型。</p>
+    <p class="lead only-learn">AI 說它算對了，不代表真的對。黑盒的做法是：不聽它怎麼說，直接拿幾個一定要成立的條件去考它寫的程式。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div class="stack">
+      <h2>流程</h2>
+      <ol class="steps">
+        <li><div><b>判斷題型</b>找不到對應的卡片就拒答，不硬算。</div></li>
+        <li><div><b>凍結規格</b>AI 把題目拆成欄位。每個數值都要附題目原文，由程式重新解析。對不上就退回，缺了就問。</div></li>
+        <li><div><b>寫好幾份程式</b>AI 寫多份候選程式，各自在沙箱裡執行。</div></li>
+        <li><div><b>逐條驗證</b>每份程式都跑一遍卡片上的條件。程式宣稱自己用哪種慣例，要和它的行為一致。</div></li>
+        <li><div><b>分辨錯誤與歧義</b>先淘汰沒通過的程式。剩下的程式如果代表不同讀法，而題目沒說，就問人。</div></li>
+        <li><div><b>獨立重算</b>另一份程式只看凍結後的規格，看不到題目原文和候選程式，用不同方法再算一次。</div></li>
+        <li><div><b>決定出口</b>回答、澄清或拒答，並寫下稽核紀錄。</div></li>
+      </ol>
+    </div>
+
+    <div class="stack">
+      <h2>卡片長什麼樣子</h2>
+      <p class="only-pro">卡片不存公式，只存一種題型必須知道的欄位、必須決定的慣例，以及任何正確程式都要滿足的條件。公式由 AI 寫。下面是定期定額終值卡的一部分。</p>
+      <p class="only-learn">卡片像是一張驗算清單。它不告訴 AI 怎麼算，只寫下算對的答案一定會有的特徵。</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>種類</th><th>條件</th></tr></thead>
+          <tbody>
+            <tr><td>前置</td><td>年利率是小數且 0 ≤ rate &lt; 1（3% 要寫成 0.03）</td></tr>
+            <tr><td>後置</td><td>利率為 0 時，終值 = 每次金額 × 總次數</td></tr>
+            <tr><td>後置</td><td>多存一年：FV(年數+1) = FV(年數)·(1+每期利率)<sup>次數</sup> + FV(1 年)</td></tr>
+            <tr><td>變形關係</td><td>每次金額加倍，終值也剛好加倍</td></tr>
+            <tr><td>變形關係</td><td>利率調高，終值不會變少</td></tr>
+            <tr><td>慣例</td><td>期初版 = 期末版 × (1 + 每期利率)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="teach only-learn">
+        <span class="tag">教學</span>
+        <h3>不知道答案，也能驗算</h3>
+        <p>就算你不知道正確答案，也知道利率是 0 的時候，存下來的錢就是每次存的錢加起來。也知道多存一年，結果一定是去年的金額滾一年利息，再加上今年存的。這些條件合起來，就足以把答案釘死。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>自己試</h2>
+    <p class="sub">主控台有三種模式。示範模式不需要網路，候選程式是人工撰寫、重現常見 AI 錯誤的替身，但執行與驗證全部是真的。即時模式由 Gemini 2.5 Flash 現場抽取規格、寫程式與重算，目前支援四種題型：定期定額終值、房貸月付、年均成長率、淨現值。</p>
+    {% if hk_console_ok %}
+    <div class="cta">
+      <a class="btn btn-primary" href="{{ hk_console_url }}">開啟黑盒主控台</a>
+      <a class="btn btn-ghost" href="{{ url_for('hackathon.agent') }}#blackbox-api">用 API 呼叫</a>
+    </div>
+    {% else %}
+    <div class="callout"><h3>主控台暫時無法使用</h3><p>這個部署沒有載入黑盒主控台。其他頁面不受影響。</p></div>
+    {% endif %}
+    <div class="tablewrap" style="margin-top:24px">
+      <table>
+        <thead><tr><th>示範例子</th><th>看點</th><th>出口</th></tr></thead>
+        <tbody>
+          <tr><td>定期定額，沒說月初或月底</td><td>六份程式裡四份有錯被淘汰：百分比重複換算、利率 0 時除以零、迴圈少一期、宣稱期末實際算期初。剩下兩種讀法都合理。</td><td><span class="verdict ask">澄清</span></td></tr>
+          <tr><td>同一題，寫明年初存入</td><td>題目已經決定慣例，不需要問。</td><td><span class="verdict ok">回答</span></td></tr>
+          <tr><td>房貸月付</td><td>抓到把年利率當月利率，以及期數用 20 而不是 240。</td><td><span class="verdict ok">回答</span></td></tr>
+          <tr><td>淨現值，沒給折現率</td><td>AI 自己編了 10%，沒有原文可引，數值被退回並追問。</td><td><span class="verdict ask">澄清</span></td></tr>
+          <tr><td>明天的股價</td><td>沒有卡片能驗證，直接拒答。</td><td><span class="verdict bad">拒答</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap narrow stack">
+    <h2>這一級的保證到哪裡</h2>
+    <p>通過黑盒，代表我們找不到違反卡片的地方。條件寫得夠完整時，答案會被唯一決定。但條件只要漏一條，所有程式又剛好犯同一個錯，黑盒就看不到。</p>
+    <ul class="plain only-pro">
+      <li>在 77 題陷阱的測試集上，黑盒的漏抓率是 29.0%，還輸給只提示 AI 可以拒答的做法（19.9%）。</li>
+      <li>原因已經找到：沒有警告通道，流程會繞過模型自己的拒答，自動產生的卡片沒有合理範圍檢查。</li>
+      <li>只看輸出的檢查，看不見慣例。期初或期末、年利率除以 12 或換算成有效月利率，算出來的數字都很合理。這是白盒要處理的事。</li>
+    </ul>
+    <div><a class="btn btn-ghost" href="{{ url_for('hackathon.whitebox') }}">下一級：白盒</a></div>
+  </div>
+</section>
+
+{% endblock %}

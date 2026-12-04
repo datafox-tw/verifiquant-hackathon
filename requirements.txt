@@ -1,0 +1,3 @@
+Flask>=3.0
+# only for live Gemini mode; the scripted cases run without it
+google-genai

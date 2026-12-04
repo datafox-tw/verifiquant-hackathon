@@ -1,0 +1,106 @@
+{% extends "hk/base.html" %}
+{% block title %}認證合約 · VerifiQuant{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="wrap narrow">
+    <span class="tier-chip"><span class="dot cert"></span>等級三 · 認證合約</span>
+    <h1>事先審過的計算，驗證過的修補</h1>
+    <p class="lead only-pro">保證最強的做法，是讓計算路徑在使用前就被審過。AI 只負責兩件事：從合約庫選一份合約，把題目的數字填進欄位。計算、檢查和修補全部由程式執行。</p>
+    <p class="lead only-learn">這一級不讓 AI 自己寫公式。公式是事先檢查過的，AI 只負責看懂你的問題、挑對公式、把數字填進去。缺了什麼、填得不合理，程式會擋下來問你。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>一份合約裡有什麼</h2>
+    <div class="gaps">
+      <article class="gap"><span class="letter">F · 必填欄位</span><h3>缺了就問</h3><p class="right">合約列出計算一定要的輸入。題目沒給，系統點名缺哪一個，不會自己補。</p></article>
+      <article class="gap"><span class="letter">E · 合理範圍</span><h3>不合理就停</h3><p class="right">每個輸入的定義範圍與欄位之間的關係，例如無風險利率不應高於市場報酬。違反就提醒，不照算。</p></article>
+      <article class="gap"><span class="letter">I · 需要澄清的慣例</span><h3>沒說清楚就問</h3><p class="right">會改變答案的慣例與選項。若選項需要改計算，修改方式在建立合約時就宣告好。</p></article>
+    </div>
+    <p class="note" style="margin-top:14px">示範用的合約庫有 250 份合約。每次查詢先取回最相關的 4 份，由 AI 選一份或拒答。</p>
+  </div>
+</section>
+
+<section class="section" id="repair">
+  <div class="wrap">
+    <h2>驗證過的修補</h2>
+    <p class="sub only-pro">使用者澄清之後，有時要改計算。AI 不能改合約的程式碼。它只能套用合約上事先宣告的轉換，而轉換要先通過三關：運算式的 AST 節點數在上限內，只用白名單裡的名稱，在抽樣的輸入上數值滿足宣告的恆等式。這個按鈕呼叫正式的驗證器，不呼叫任何模型。</p>
+    <p class="sub only-learn">你回答要月初繳款之後，系統要把月底繳款的答案換成月初的。它不會讓 AI 重寫公式，而是套用一個事先寫好、可以用數學驗證的換算。下面可以直接試。</p>
+    <div class="split">
+      <div class="panel">
+        <p class="eyebrow">合約 · <code>fic_article_2164</code> · 房貸月付</p>
+        <div class="field-row">
+          <label>principal<input id="rp-principal" type="number" value="250000" step="1000" min="1"></label>
+          <label>annual_interest_rate<input id="rp-rate" type="number" value="0.06" step="0.005" min="0"></label>
+          <label>loan_term_years<input id="rp-term" type="number" value="30" step="1" min="1"></label>
+        </div>
+        <p class="eyebrow">付款時點</p>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="rp-timing" value="end_of_period" checked><span>期末付款<small>合約程式的預設，不需要修改。</small></span></label>
+          <label class="choice"><input type="radio" name="rp-timing" value="beginning_of_period"><span>期初付款<small>套用宣告的轉換，通過驗證才生效。</small></span></label>
+        </div>
+        <div><button id="rp-run" class="btn btn-primary" type="button">執行驗證器</button></div>
+        <div id="rp-result" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <h3>驗證器檢查什麼</h3>
+        <pre class="code"><span class="c"># 合約上宣告的轉換</span>
+result_expr    = result / (1 + annual_interest_rate / 12)
+invariant      = result_new * (1 + annual_interest_rate / 12) == result_old
+max_expr_nodes = 13</pre>
+        <ul class="checks">
+          <li><span class="ok">✓</span><span><b>有界：</b>運算式的 AST 節點數不超過宣告的上限。</span></li>
+          <li><span class="ok">✓</span><span><b>安全：</b>只用白名單裡的名稱。不能 import，不能用雙底線屬性，不能呼叫新函式。</span></li>
+          <li><span class="ok">✓</span><span><b>相符：</b>結果確定、有限，並在抽樣的輸入上滿足宣告的恆等式。</span></li>
+        </ul>
+        <p class="note only-pro">要改迴圈或公式形狀時，用程式碼修補：樣式只能出現一次，AST 只能改動有限個節點，修補後的輸出必須等於宣告的代數關係。這是有界的數值驗證，不是形式上的等價證明。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="live">
+  <div class="wrap">
+    <h2>即時診斷</h2>
+    <p class="sub">送出一個財務問題，經過完整的流程：選合約、填欄位、檢查欄位與範圍、需要時澄清、用合約的程式計算。每次會呼叫 Gemini 2.5 Flash，所以結果可能和上次不同。合約庫的題目是英文，用英文問最準。每小時有次數上限。</p>
+    <div class="split">
+      <div class="panel">
+        <label for="dx-c" class="eyebrow">背景（選填）</label>
+        <textarea id="dx-c" maxlength="1200" placeholder="An investor owns a Bermuda option contract…"></textarea>
+        <label for="dx-q" class="eyebrow">問題</label>
+        <textarea id="dx-q" maxlength="600" placeholder="What is the profit from exercising the Bermuda option early?"></textarea>
+        <div class="examples" id="dx-examples">
+          <button type="button" class="chip" data-c="A technology company reports its quarterly earnings. In the previous quarter, the company's revenue was $120 million. In the current quarter, the revenue increased to $150 million. Understanding the growth rate in revenue is crucial for stakeholders to evaluate the company's performance over time." data-q="What is the percentage change in the company's revenue from the previous quarter to the current quarter? Answer to two decimal places.">回答並標出讀法</button>
+          <button type="button" class="chip" data-c="An investor owns a Bermuda option contract for a particular stock. The strike price of the option is $55, and the current market price of the stock is $50. The investor originally purchased the option contract for a total cost of $200. Each option contract represents 100 shares of the underlying stock. The investor is considering exercising the option early and wants to know the potential profit from this action." data-q="What is the profit from exercising the Bermuda option early under the given conditions? Answer to the nearest dollar.">需要澄清</button>
+          <button type="button" class="chip" data-c="A corporate finance manager is evaluating a bond issued by another company, which has a par value of [REDACTED]. Due to market conditions, the bond is currently trading at a market price of $850. The finance manager is interested in determining the discount percentage of the bond to assess how much it is valued below its par value." data-q="What is the discount percentage of the bond? Answer as a percentage to two decimal places.">缺輸入</button>
+          <button type="button" class="chip" data-c="An insurance company offers an annual car insurance policy with a total premium of $1,200. The policy lasts for 12 months, and the customer has currently completed -5 months of the policy period. The insurance company needs to compute the unearned premium to manage its financial reports accurately." data-q="What is the unearned premium for the remaining duration of the car insurance policy? Answer to the nearest dollar.">數值不合理</button>
+          <button type="button" class="chip" data-c="A publicly-traded company, XYZ Corp, is assessing the marketability of its restricted stock compared to its common stock. The company's common stock is actively traded at a price of $120 per share. However, due to certain restrictions, its restricted stock is valued at $90 per share." data-q="Compute the one-day 99% Value-at-Risk of this position using historical simulation over the return distribution.">超出範圍</button>
+        </div>
+        <p class="note">範例取自我們的陷阱題組。紀錄中三次執行都落在標示的出口，即時結果仍可能不同。缺輸入的題目是把原題的一個數值刪掉，以 [REDACTED] 標示。</p>
+        <div><button id="dx-run" class="btn btn-primary" type="button">送出</button> <span id="dx-quota" class="note"></span></div>
+      </div>
+      <div class="panel">
+        <h3>結果</h3>
+        <div id="dx-result" aria-live="polite"><p class="note">還沒有送出問題。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap narrow stack">
+    <h2>這一級的保證到哪裡</h2>
+    <p>計算路徑事前被審過，修改有數學驗證，所以在合約庫內，答錯的空間最小。代價是範圍：合約庫沒有的題型，系統會拒答。選合約、填欄位、判斷要不要澄清，仍然由模型做，所以這幾步的結果會隨模型變動。</p>
+    <ul class="plain only-pro">
+      <li>在 77 題陷阱的測試集上，漏抓率是 7.4%，是三種做法裡最低的。</li>
+      <li>陷阱題由合約庫的規則衍生，尚未人工複核，這一級有主場優勢。</li>
+    </ul>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('hackathon.static', filename='certified.js', v=asset_version) }}"></script>
+{% endblock %}

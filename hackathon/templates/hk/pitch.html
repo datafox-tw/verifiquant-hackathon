@@ -1,0 +1,170 @@
+<section class="section" id="pitch" aria-labelledby="pitch-title">
+<div class="wrap pitch">
+  <p class="eyebrow">賽道二｜AI for Trust &amp; Safety · 黑客松提案</p>
+  <h2 id="pitch-title">把金融 AI 的答案，變成可以查核的決策依據</h2>
+  <p class="sub">VerifiQuant 提供不同強度的驗證，讓人與 AI agent 一起確認輸入、假設與計算。先服務懂得衡量錯誤成本的金融專業團隊，再透過機構把價值帶給一般使用者。</p>
+  <nav class="pitch-links" aria-label="提案內容">
+    <a href="#pitch-problem">問題／機會</a><a href="#pitch-product">解法／產品</a><a href="#pitch-model">商業模式</a><a href="#pitch-competition">競爭者</a><a href="#pitch-forces">五力分析</a><a href="#pitch-gtm">執行計畫</a><a href="#pitch-finance">財務試算</a><a href="#pitch-fit">華南黑客松展示</a>
+  </nav>
+  <div class="pitch-grid">
+    <article class="pitch-card" id="pitch-problem"><h3>1. 問題／機會</h3>
+      <p>財務 AI 可能把缺漏欄位、單位錯誤或未約定的慣例，包裝成一個看似合理的數字。團隊仍要花時間重算、追問來源、留下覆核紀錄；漏掉錯誤則可能導致錯誤報價、預算偏差與客戶爭議。</p>
+      <p><b>切入機會：</b>財務顧問、企業財務與金融教育的重複計算流程。買方要能看出「哪一步需要人決定」，並追溯 AI 為何給出這個答案。</p>
+    </article>
+    <article class="pitch-card" id="pitch-product"><h3>2. 解法／產品</h3>
+      <p><b>黑盒：</b>從外部測試 AI 程式的行為與不變量。<b>白盒：</b>揭露慣例、來源、程式位置與決策翻轉結果（v0：示範例子與即時 Gemini）。<b>認證合約／AST demo：</b>依事先審查的合約執行，限制並驗證修補範圍。</p>
+      <p>輸出包含答案、單位、假設、檢查證據與待澄清問題；遇到風險時交由人補資料或選擇慣例。現有 API 可供 agent 串接；白盒 v0 已輸出 vq.assurance/v0；跨等級統一輸出與 MCP 仍待整合。驗證通過仍有範圍限制。</p>
+      <p><a href="#tiers">比較三種驗證方式</a> · <a href="{{ url_for('hackathon.agent') }}">查看 agent 介面</a></p>
+    </article>
+    <article class="pitch-card" id="pitch-model"><h3>3. 商業模式：先 B2B，驗證價值後再 B2B2C</h3>
+      <p><b>第一個買方：</b>銀行的數位金融／業務流程團隊；第一線使用者是行員、財務分析師與覆核主管。先選一項重複試算，讓業務單位確認效益、資訊單位確認串接、風險與覆核人員確認採用邊界。華南銀行是本次場景設計對象，不代表已簽約或承諾採購。</p>
+      <p><b>賣什麼：</b>可查核的金融計算流程與驗證 API。使用者得到答案、假設、待補欄位與覆核報告；機構得到規則版本、執行證據及異常交接紀錄。模型可以更換，驗收仍以同一組業務案例進行。</p>
+      <p><b>收入路徑：</b>固定範圍付費 PoC → 年約平台授權與用量 → 新場景導入與規則維護。教育單位適合作為教學驗證與渠道，初期不把它與銀行採購當成同一套客群。</p>
+      <details><summary>誰付錢、交付什麼、怎麼擴張</summary>
+        <div class="tablewrap"><table><thead><tr><th>階段</th><th>交付／收費假設</th><th>購買理由與限制</th></tr></thead><tbody>
+          <tr><td>設計夥伴／付費 PoC</td><td>3 萬元起；一個流程、30–50 題案例、限定用量與一次教學。只含輕量設定，不含核心系統串接。</td><td>先比較人工覆核分鐘數、誤攔與漏錯；30–50 題只能作可行性檢查，不能證明低頻事故已被消除。</td></tr>
+          <tr><td>B2B 年約</td><td>月費等值 15,000 元／團隊，含每月 1,000 案；超額暫估 5 元／案。平台授權與導入費分開。</td><td>購買穩定流程與維護服務。若要求私有部署、SSO、SLA 或深度整合，另估成本與報價；此基準價不是全行部署價。</td></tr>
+          <tr><td>B2B2C 擴張</td><td>銀行／顧問平台支付白標授權與用量，終端客戶由原有渠道進入。</td><td>將「驗證」轉成看得懂的假設確認與計算說明；待內部試點通過、覆核責任清楚後才推出客戶介面。</td></tr>
+          <tr><td>直接 B2C</td><td>暫不作主要營收來源。</td><td>消費者未必願意為驗證另付費；獲客與教育成本、與一般 AI 的差異感知都尚未驗證。</td></tr>
+        </tbody></table></div>
+        <p>PoC 費與導入費若涵蓋相同工作，應抵扣，不能重複計入收入。銀行客製服務另列專案收入，避免靠一次性工程收入掩蓋訂閱的虧損。</p>
+      </details>
+      <details><summary>可持續的優勢與停止擴張條件</summary>
+        <p>可累積的資產是經業務專家審查的規則、匿名且獲准使用的失敗案例、回歸題組與既有流程串接。單一 prompt、JSON 格式或「多一個 reviewer」容易被複製，不能當成護城河。</p>
+        <p>若相同模型加提示與工具便能達到相同品質、或覆核時間未下降，就不能只靠安全敘事收費。應縮小場景、降低導入成本，或改成既有 agent 的驗證元件。客戶資料與規則由機構管理，跨客戶重用必須獲得授權。</p>
+      </details>
+    </article>
+    <article class="pitch-card" id="pitch-competition"><h3>4. 競爭格局：最直接的對手是「直接用 LLM」</h3>
+      <p><b>第一順位：</b>純 CoT、PoT／PAL、RAG＋工具＋人工覆核。客戶已能用既有模型處理很多題目，VerifiQuant 必須證明新增檢查值得付出的時間與成本。</p>
+      <p><b>第二順位：</b>Claude for Financial Services 與金融專用 agent。它們已整合資料、建模與審查工作流，不能當成只會聊天的產品。</p>
+      <p><b>第三順位：</b>Bloomberg、BlackRock 等平台，以及銀行自己的 AI 團隊。前者掌握資料與既有工作流程；後者掌握內部規則與採購選擇。</p>
+      <p><a href="#pitch-landscape">展開完整競品地圖與官方來源</a> · <a href="#pitch-baselines">看 CoT／PoT 的公平比較方式</a></p>
+      <p class="note">以下的威脅程度與切入點是本提案分析。公開資料未揭露某項檢核，不代表產品沒有該能力；未取得產品實測，不能宣稱 VerifiQuant 已勝過這些商業平台。</p>
+    </article>
+  </div>
+  <article class="pitch-card" id="pitch-baselines"><h3>核心比較：CoT 到 PoT，再到可執行的檢核</h3>
+    <p>CoT 是以語言推導的解題方式；PoT／PAL 把計算交給程式執行。這是方法分類，不是品牌分類：同一個 Claude 或其他模型可以出現在多個方案中。能執行的程式仍可能使用錯誤輸入或慣例；反過來說，設計良好的提示與工具流程也可能攔下錯誤。</p>
+    <div class="tablewrap"><table><thead><tr><th>替代方案</th><th>為什麼客戶會選</th><th>比較焦點</th><th>VerifiQuant 要證明什麼</th></tr></thead><tbody>
+      <tr><td>純 CoT LLM</td><td>門檻低、範圍廣、不需先建立合約庫。</td><td>算術、缺漏資料、單位與慣例是否被正確處理；模型也可能主動澄清。</td><td>在相同題目下，以多少額外延遲換到多少可覆核資訊與漏錯改善。</td></tr>
+      <tr><td>PoT／PAL＋Python</td><td>程式運算可重跑，對明確計算題很強。</td><td>程式跑得動，不等於題意、公式、時間基準正確。</td><td>驗證輸入與計算適用條件的增量價值，不能把 Python 執行本身當獨創。</td></tr>
+      <tr><td>R-PAL／RAG＋工具</td><td>檢索財務函式或文件再執行，兼顧知識與計算。</td><td>檢索、參數綁定與工具選擇仍可能出錯。</td><td>同模型、同候選資料、同工具權限下比較，避免把資料優勢算成架構優勢。</td></tr>
+      <tr><td>治理提示／分階段 agent＋規格</td><td>以提示、reviewer、結構化輸出降低開發成本。</td><td>這是最接近、也最強的工程替代方案。</td><td>同時比較漏錯與正常題覆蓋率；不能只挑保守拒答帶來的優勢。</td></tr>
+      <tr><td>Excel／既有金融系統＋人工</td><td>公式成熟、使用者熟悉、可由資深人員覆核。</td><td>自然語言轉成欄位與假設仍要有人處理。</td><td>能否減少重複整理與覆核，而不是重新包裝一個更慢的計算器。</td></tr>
+    </tbody></table></div>
+    <details><summary>研究證據如何轉成公平的產品比較</summary>
+      <p>專案後期對照發現：分階段流程加上合約文字，在構造陷阱題上可接近 VerifiQuant；確定性執行的額外價值，較清楚地表現在正常題覆蓋率與可重播紀錄。自然問句仍有找錯合約、覆蓋不足與澄清失敗。因此不使用「只有我們會拒答」「模型越強也沒用」「全面零幻覺」等說法。</p>
+      <p>PoC 比較至少保留：CoT、PoT／R-PAL、分階段＋規格、VerifiQuant。固定模型版本、資料、工具、題組與答案判定；分開記錄呼叫數、成本與延遲。記錄正常題正確率／覆蓋率、應澄清卻輸出答案的比例、誤攔率、澄清後完成率與人工覆核時間。不同資料集的百分比不混用。</p>
+      <p>底下 77 題圖是指定實驗的行為比較，不是 Claude Finance、Bloomberg 或華南業務的實測成效。不能直接把該漏抓率代入客戶財務回報。</p>
+    </details>
+  </article>
+  <article class="pitch-card" id="pitch-landscape"><h3>競品地圖：產品、機構自建與鄰近工具</h3>
+    <p>公開資料查核日：2026/12/02。先看買方是否可以購買、是否已內建於現有平台，再看技術差異。JPMorgan 的研究 baseline、內部 LLM Suite 與可對外採購的產品不能混為一談。</p>
+    <details open><summary>直接競爭與大型金融平台</summary>
+      <div class="tablewrap"><table><thead><tr><th>對手／類型</th><th>公開能力與來源</th><th>競爭壓力與可測試的切入點</th></tr></thead><tbody>
+        <tr><td><b>Claude for Financial Services</b><br>直接產品競爭，高</td><td>金融資料連接、財務模型與審查工作流；2026/5 公布 model builder、valuation reviewer 等 agent 範本，可調整機構慣例與審批流程。<a href="https://www.anthropic.com/news/finance-agents" target="_blank" rel="noopener">Anthropic 官方</a></td><td>最需要正面回答的產品。不能說它不會計算、不會稽核；應測試特定銀行規則能否被穩定執行、是否留下可重播的檢核證據。亦可能作為接入 VQ 的上游 agent。</td></tr>
+        <tr><td><b>BlackRock Aladdin Copilot</b><br>平台競爭，場景相關</td><td>在 Aladdin 內以自然語言取得資訊；具權限相關存取、內容過濾與平台範圍限制，並非只有通用聊天。<a href="https://www.blackrock.com/aladdin/platforms/products/aladdin-copilot" target="_blank" rel="noopener">BlackRock 官方</a></td><td>強在投資、風險平台及既有客戶流程。若客戶已使用 Aladdin，新增驗證層必須證明價值；首個行員試算場景則未必直接取代其平台。</td></tr>
+        <tr><td><b>Bloomberg ASKB／Terminal AI</b><br>資料與工作流競爭，高</td><td>Terminal 的對話式 AI 介面支援投資研究流程。應比較實際產品 ASKB，而非只拿 BloombergGPT 研究模型作代表。<a href="https://professional.bloomberg.com/products/bloomberg-terminal/ai/askb/" target="_blank" rel="noopener">Bloomberg 官方</a></td><td>強在資料、終端工作流與分析生態。VQ 不取代市場資料授權；切入機構自訂規則、資料進入試算後的檢核與交接。</td></tr>
+        <tr><td><b>FactSet Mercury／Intelligent Platform</b><br>平台競爭，高</td><td>對話式研究、agent orchestration 與可稽核答案；官方亦說明來源追蹤與無資料時不回答。<a href="https://investor.factset.com/news-releases/news-release-details/factset-unveils-intelligent-platform-initiative-supercharge" target="_blank" rel="noopener">平台介紹</a> · <a href="https://insight.factset.com/ai-strategies-series-explainability" target="_blank" rel="noopener">來源與拒答</a></td><td>「有引用、會拒答」不是 VQ 獨有賣點；必須比較具體計算前置條件、單位與慣例的處理。</td></tr>
+        <tr><td><b>S&amp;P Capital IQ Pro／ChatIQ</b><br>資料與研究競爭</td><td>公司與產業研究、Document Intelligence、對話式 AI。<a href="https://www.spglobal.com/market-intelligence/en/solutions/products/sp-capital-iq-pro" target="_blank" rel="noopener">S&amp;P Global 官方</a></td><td>強在專有資料與研究工作流。VQ 的機會是與資料供應商互補，但須處理授權與整合成本。</td></tr>
+        <tr><td><b>LSEG Workspace AI</b><br>資料與研究競爭</td><td>AI Search 與 Deep Research，提供來源支持的研究答案。<a href="https://www.lseg.com/en/training/learning-centre/learning-paths/learning-path-for-artificial-intelligence-ai/learn-about-artificial-intelligence-ai/ai-in-lseg-workspace" target="_blank" rel="noopener">LSEG 官方</a></td><td>既有終端與資料供應商容易把 AI 包進原工作流；VQ 要避免只賣「另一個研究聊天視窗」。</td></tr>
+        <tr><td><b>Moody’s Research Assistant</b><br>信用研究競爭</td><td>企業篩選、信用風險分析、投資組合監測與研究資料整合。<a href="https://www.moodys.com/web/en/us/research-assistant.html" target="_blank" rel="noopener">Moody’s 官方</a></td><td>若延伸到授信研究，這是重要對手；現階段宜定位為試算／覆核元件，不宣稱具備完整信用判斷能力。</td></tr>
+      </tbody></table></div>
+    </details>
+    <details><summary>金融機構自建 AI：真正的壓力是 build versus buy</summary>
+      <div class="tablewrap"><table><thead><tr><th>機構／系統</th><th>公開定位</th><th>對 VQ 的意義</th></tr></thead><tbody>
+        <tr><td><b>JPMorganChase LLM Suite</b></td><td>機構自有的生成式 AI 平台。<a href="https://www.jpmorganchase.com/about/technology/blog/llmsuite-ab-award" target="_blank" rel="noopener">官方介紹</a></td><td>不是假設華南可直接購買的 SaaS；它代表銀行有能力把模型、資料與流程自行整合。VQ 要比較自建的人力、維護與驗收成本，而非拿研究論文分數宣稱打敗 JPMorgan 商用系統。</td></tr>
+        <tr><td><b>Morgan Stanley Assistant／Debrief</b></td><td>財富管理知識助手與會議後工作流。<a href="https://www.morganstanley.com/press-releases/ai-at-morgan-stanley-debrief-launch" target="_blank" rel="noopener">官方發布</a></td><td>說明機構 AI 價值在日常工作整合；VQ 也需接入行員流程，而非只展示解題。</td></tr>
+        <tr><td><b>Goldman Sachs GS AI Assistant</b></td><td>提供員工使用領先模型的內部通用助手。<a href="https://www.goldmansachs.com/insights/goldman-sachs-exchanges/ai-exchanges-will-falling-costs-drive-new-opportunities" target="_blank" rel="noopener">官方說明</a></td><td>通用模型加企業治理是可行替代路徑。規則庫、維護服務與局部整合速度才可能成為外購理由。</td></tr>
+        <tr><td><b>銀行內部 AI／資訊團隊</b></td><td>本提案的替代情境，不主張已查得華南採用某個特定系統。</td><td>最接近採購現場的競爭者：內部做一層規則＋現有試算系統。應以共同 PoC 比較，亦可成為合作導入方。</td></tr>
+      </tbody></table></div>
+    </details>
+    <details><summary>垂直新創、資料工具與評測平台</summary>
+      <div class="tablewrap"><table><thead><tr><th>對手</th><th>公開能力與來源</th><th>競爭／合作邊界</th></tr></thead><tbody>
+        <tr><td><b>Rogo</b></td><td>金融 agent、端到端工作流與機構資料整合。<a href="https://rogo.com/" target="_blank" rel="noopener">官方網站</a></td><td>直接競爭機構金融 AI 預算。VQ 需聚焦可量測的驗證任務，不與完整分析師平台比功能數量。</td></tr>
+        <tr><td><b>Hebbia Matrix／Max</b></td><td>面向金融工作的文件、資料與團隊知識整合。<a href="https://www.hebbia.com/" target="_blank" rel="noopener">官方網站</a></td><td>研究與文件工作流的替代方案；資料來源追蹤與計算規則驗證應分開比較。</td></tr>
+        <tr><td><b>AlphaSense</b></td><td>Generative Search、Deep Research，整合結構化財務資料與研究內容。<a href="https://www.alpha-sense.com/press/alphasense-launches-financial-data/" target="_blank" rel="noopener">官方發布</a></td><td>不能再只視為文件搜尋；競爭研究入口與資料整合，VQ 專注執行前條件與覆核交接。</td></tr>
+        <tr><td><b>Daloopa Scout</b></td><td>Excel 內的財務建模助手，數值可連回來源文件。<a href="https://docs.daloopa.com/docs/faq" target="_blank" rel="noopener">官方文件</a></td><td>與模型建立、數字可追溯直接重疊；「數字有來源」不足以構成 VQ 差異。</td></tr>
+        <tr><td><b>Patronus AI／Giskard</b></td><td>Patronus 現行官網定位為 AI 行為研究；Giskard 提供 agent 評測、紅隊與自訂業務檢查。<a href="https://www.patronus.ai/" target="_blank" rel="noopener">Patronus</a> · <a href="https://docs.giskard.ai/" target="_blank" rel="noopener">Giskard</a></td><td>列為品質研究與評測的鄰近參照；Patronus 的商業可採購範圍需另確認。與 VQ 單次計算的規則執行、澄清與人機交接不是完全相同層次。</td></tr>
+      </tbody></table></div>
+    </details>
+    <p><b>定位結論：</b>讓銀行既有 AI agent 的金融試算，附上可重播的檢核與待決事項。是否比「現有模型＋規則＋人工」更值得買，由同題比較與付費試點決定。</p>
+  </article>
+  <article class="pitch-card" id="pitch-forces"><h3>5. 競爭優勢：波特五力分析</h3>
+    <div class="tablewrap"><table><thead><tr><th>力量／初步判斷</th><th>競爭壓力</th><th>我們要建立的優勢</th></tr></thead><tbody>
+      <tr><td>同業競爭：高</td><td>Claude、Rogo 與金融資料平台競爭同一預算；大型平台也能把驗證功能內建。</td><td>聚焦財務慣例、可重跑的證據與覆核流程，用客戶題組驗證價值。</td></tr>
+      <tr><td>新進入者：中高</td><td>模型與開源工具降低 demo 門檻。</td><td>累積經專業覆核的合約、慣例詞彙表與客戶同意使用的回饋案例；這些仍待建立。</td></tr>
+      <tr><td>替代品威脅：高</td><td>純 CoT、PoT／PAL、分階段 agent、試算表與人工覆核都能完成部分工作。</td><td>讓結構化輸出直接進入既有流程，以覆核時間與漏錯成本比較總成本。</td></tr>
+      <tr><td>買方議價：高</td><td>機構採購慢，要求客製與可量測 ROI。</td><td>小範圍付費試點、明確驗收與標準 API，避免每客戶都重寫一套。</td></tr>
+      <tr><td>供應商議價：中高</td><td>模型、金融資料授權與雲端成本影響結果；專業規則審查人力也稀缺。</td><td>模型介面可替換、限制呼叫次數、確定性計算與回歸題組，降低單一模型依賴。</td></tr>
+    </tbody></table></div>
+    <p class="note">五力強弱為策略假設。現階段優勢是工程設計與 demo 可查核性；資料、品牌與客戶整合的護城河需要透過試點累積。</p>
+  </article>
+  <article class="pitch-card" id="pitch-gtm"><h3>6. 執行計畫：從 demo 到付費試點</h3>
+    <div class="pitch-grid">
+      <div><h4>黑客松期間｜把流程跑完</h4><p>用同一題並排展示黑盒、白盒 v0 與 AST 修補：含正常回答、缺資料澄清與超範圍拒答。白盒展示決策帳本與翻轉重跑；即時失敗可顯示已記錄的結果，明確區分即時與回放。</p></div>
+      <div><h4>第 1–30 天｜確認有人願意付費</h4><p>訪談 10 個財務／顧問／教學團隊，爭取 3 個設計夥伴。每家選 1 個重複場景、至少 30 題匿名案例；建立人工標準答案與現有覆核工時基準。</p></div>
+      <div><h4>第 31–60 天｜小範圍付費試點</h4><p>目標 2 家付費試點，採固定範圍 PoC 價 3 萬元；限定資料、題型、用量與人工覆核責任。量測漏錯、誤攔、澄清後完成率、每題成本與覆核分鐘數，不以模型信心代替驗收。</p></div>
+      <div><h4>第 61–90 天｜續約與渠道驗證</h4><p>目標 2 家轉月訂閱、取得 1 個可公開的案例，與 1 家教學／顧問平台測試 B2B2C。暫定驗收目標：覆核時間下降 30%，重大漏錯不高於基準；樣本不足則延長測試。未達標先修流程。</p></div>
+    </div>
+    <p>回饋機制：每次可回報「假設不符／誤攔／漏錯／資料錯誤」，經人工確認後納入回歸題組。關注的是團隊是否更容易覆核並持續使用，而非只追求更多回答。</p>
+    <p class="note">以上為執行目標，並非已取得客戶、合作或成效。</p>
+  </article>
+  <article class="pitch-card" id="pitch-finance"><h3>7. 財務估算：先驗證單位經濟，再擴張</h3>
+    <p>以下皆為黑客松規劃假設，單位為新臺幣、未稅；不是報價、實際帳單或營收預測。成本以工作量估算，模型費率採預算值，正式採購前需依供應商報價與真實 token 紀錄更新。</p>
+    <div class="pitch-inputs">
+      <label>付費機構數<input id="vq-clients" type="number" min="0" max="1000" step="1" value="10"></label>
+      <label>每家月費（元）<input id="vq-price" type="number" min="0" max="1000000" step="1000" value="15000"></label>
+      <label>每家每月案件<input id="vq-cases" type="number" min="0" max="1000000" step="100" value="1000"></label>
+    </div>
+    <p class="note">月費含 1,000 案；超額暫定每案 5 元。每案預留 2 元變動成本。案件量調整會同步計入超額收入與全部變動成本。</p>
+    <div class="pitch-grid pitch-metrics" aria-live="polite">
+      <div><span>月經常性收入</span><strong id="vq-revenue">150,000 元</strong></div>
+      <div><span>月營運成本</span><strong id="vq-cost">155,000 元</strong></div>
+      <div><span>月營運損益</span><strong id="vq-profit">−5,000 元</strong></div>
+      <div><span>損益兩平機構數</span><strong id="vq-breakeven">11 家</strong></div>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>每月固定預算</th><th>金額</th><th>估算依據</th></tr></thead><tbody>
+      <tr><td>平台維運</td><td>8,000</td><td>運算、儲存、日誌與監控預算；需以部署帳單校正。</td></tr>
+      <tr><td>工程與維護人力</td><td>60,000</td><td>100 小時 × 600 元；含整合、安全修正與回歸維護。</td></tr>
+      <tr><td>資料前處理／合約覆核</td><td>24,000</td><td>30 小時 × 800 元；資料清理、規則整理與財務專業檢查。</td></tr>
+      <tr><td>教學引入／推廣與教學</td><td>12,000</td><td>20 小時 × 600 元；教材、工作坊、客戶成功。</td></tr>
+      <tr><td>行銷與開發</td><td>15,000</td><td>活動、內容與名單開發預算；初期以直接接觸機構為主。</td></tr>
+      <tr><td>用戶回饋與品質追蹤</td><td>10,000</td><td>10 小時 × 800 元人工複核＋2,000 元訪談回饋預算。</td></tr>
+      <tr><td>行政／工具</td><td>6,000</td><td>協作工具與行政預算。</td></tr>
+      <tr><td><b>固定成本合計</b></td><td><b>135,000</b></td><td>含人力估值，避免把創辦人的時間視為免費。</td></tr>
+    </tbody></table></div>
+    <p><b>每案 2 元如何來：</b>一次案件含多次生成、批評與重試，合計假設輸入 20,000 token、輸出 5,000 token；預算費率每百萬輸入 30 元、輸出 120 元，模型費為 0.6＋0.6＝1.2 元，再加執行／日誌 0.3 元與重試緩衝 0.5 元。超長上下文與高用量須另訂上限。</p>
+    <p><b>公式：</b>月收入＝機構數 ×〔月費＋max(每家案件−1,000, 0) × 5〕；月成本＝135,000＋機構數 × 每家案件 × 2。損益兩平＝固定成本 ÷ 每家貢獻，無正貢獻時無法損平。</p>
+    <details><summary>第一年情境與導入成本</summary>
+      <p>建議一次性導入費每家 30,000 元（若先付 PoC 費，重疊工作抵扣；本情境每家只計一次）；導入成本每家 18,000 元＝資料整理 10 小時 × 800＋整合 10 小時 × 600＋教學 5 小時 × 800。導入毛貢獻 12,000 元，不納入月經常性收入。導入工時須與月固定維護工時分開記錄，避免重複估算。</p>
+      <p>假設第 1–3 月無付費客戶、第 4–6 月 3 家、第 7–9 月 6 家、第 10–12 月 10 家：共 57 個機構月。每家月費 15,000、每月 1,000 案，全年訂閱 855,000、10 家導入收入 300,000，收入合計 1,155,000；固定成本 1,620,000、變動成本 114,000、導入成本 180,000，成本合計 1,914,000，全年虧損 759,000 元。</p>
+      <p>籌備與法務資安檢查另留 100,000 元，並對全年成本與籌備費預留 15% 緩衝（302,100 元），全年資金缺口規劃約 116.1 萬元。這是年度估算；實際現金需求還受收款時點、稅費與採購週期影響。</p>
+    </details>
+    <details open><summary>客戶為什麼付費：邊際效益與 downside risk</summary>
+      <p><b>可直接量測的效益：</b>每家每月 1,000 案，若每案節省 2 分鐘覆核，以每小時 600 元計算，時間價值＝1,000 × 2 ÷ 60 × 600＝20,000 元／月；扣掉月費 15,000 元，淨效益 5,000 元，ROI 約 33%。前提是節省時間能轉為有效產能；若只省 1 分鐘，效益僅 10,000 元，付費即不划算。損益平衡需每案省 1.5 分鐘。</p>
+      <p><b>未發現錯誤的下行風險：</b>可用「案件量 × 重大錯誤率 × 未被攔下比例 × 每次損失」作情境估算。若 1,000 案、重大錯誤率 1%、原流程漏抓 20%、導入後 10%、每次損失 5,000 元，預期損失從 10,000 降至 5,000 元；可能減少的 5,000 元需獨立看待，不當作保證收入。</p>
+      <p><b>仍然可能虧得更多：</b>若導入後漏抓仍為 20%，風險效益就是零；若因過度信任而升到 30%，預期損失變成 15,000 元，比原流程多 5,000 元。單次重大錯誤也可能遠超平均值，且品牌與爭議成本未包含在上述 5,000 元假設內。保留人工覆核、限制自動採用範圍並記錄事故。</p>
+      <p>風險比例均為示意假設，不能以本頁陷阱題漏抓率直接代入真實金融業務。客戶試點要一起量測誤攔、澄清負擔與新增人工成本，才能確認總效益。</p>
+    </details>
+    <p class="note">敏感度：基準 10 家時，每案成本從 2 升至 4 元，月虧損會從 5,000 擴大為 25,000 元；若固定成本增加 30%，基準用量至少需 14 家才能損平。白盒對真實模型輸出的效益與市場付費意願尚待實測。</p>
+  </article>
+  <article class="pitch-card" id="pitch-fit"><h3>華南合作黑客松：用一個流程展示可信度</h3>
+    <p><b>適合賽道二 AI for Trust &amp; Safety。</b>公開活動頁包含金融服務可信度與風險管理，要求現場 Live Demo，並提供 AWS 開發環境；本頁以金融試算的可信度切入。活動頁未公布評分配重，不把下列建議當成官方評分表。<a href="https://luma.com/hccyc199?locale=zh" target="_blank" rel="noopener">活動來源與最新規範</a></p>
+    <div class="pitch-grid">
+      <div><h4>第一個場景：行員試算與覆核</h4><p>用現有「每月存 5,000 元」範例，顯示期初／期末存入如何改變結果。行員先確認慣例，再讓系統重算並交出覆核紀錄。使用示意資料，不冒充華南正式商品、利率或內規。</p></div>
+      <div><h4>一個問題，三種驗證方式</h4><p>黑盒展示外部測試；白盒展示決策與翻轉重跑；認證合約展示受限修補。這些是不同證據範圍，不是通過就自動升級的安全評級，也不是第三方認證。白盒 v0 有預先撰寫的示例程式，也能讓 Gemini 現場寫程式與帳本；翻轉、重跑與檢查都是真實執行。</p></div>
+    </div>
+    <details open><summary>建議 5 分鐘講法（自行規劃，非官方時限）</summary>
+      <ol><li><b>0:00–0:40 問題：</b>同一句試算問題，未確認慣例就給數字，行員難以覆核。</li><li><b>0:40–2:30 現場 demo：</b>輸入問題 → 指出未決慣例 → 人選擇 → 重算 → 顯示檢查證據。正常、缺資料、超範圍各留一個備用例子。</li><li><b>2:30–3:20 工程：</b>讓評審看到答案以外的報告／JSON，以及現有 agent 端點；白盒 JSON 與即時模型帳本已可展示；跨等級統一 schema 與 MCP 仍需標示為後續項目。</li><li><b>3:20–4:15 商業：</b>銀行團隊為減少覆核時間與保留證據付費；以小範圍 PoC 驗證，不推全行替換。</li><li><b>4:15–5:00 比較與下一步：</b>直接用 CoT／PoT、Claude Finance、銀行自建都是合理選項；邀請業務單位共同選題與驗收。</li></ol>
+    </details>
+    <details><summary>評審可能追問</summary>
+      <p><b>「Claude 就能做，為何還需要你？」</b>它確實能做大量金融工作。我們測試的是某一套機構規則能否被一致執行、失敗時能否交接、覆核是否更省時；若實測沒有增量價值，就不應再加一層。</p>
+      <p><b>「銀行自己寫規則不就好？」</b>可以。商業價值要來自減少規則整理、測試與維護成本，並讓規則可跨 agent 重用；目前這仍是待驗證的購買理由。</p>
+      <p><b>「你能保證答案正確嗎？」</b>不能。錯誤規則、錯誤綁定、未涵蓋的慣例與錯誤資料都可能留下風險。展示的是做了哪些檢查、哪些決定仍需人確認。</p>
+      <p><b>「拒答更多是否只是看起來安全？」</b>因此同時報正常題覆蓋率、誤攔與澄清成本；拒絕所有問題不是成功。</p>
+      <p><b>「為何不是直接用 Excel？」</b>Excel 是強替代品；VQ 聚焦自然語言轉成欄位、假設確認與 agent 串接。若這些環節沒有省工，Excel 就是更好的選擇。</p>
+    </details>
+    <p class="note">展示就緒判斷：已有黑盒、白盒 v0 與 AST 可互動展示；白盒的示範例子是預先撰寫的，即時模式才是 Gemini 現場生成，頁面上分開標示。網站現有 Cloud Run 部署不等於使用賽事 AWS 環境；參賽時需另確認 AWS 實作與提交要求。12/4 現場規範以主辦單位通知為準。</p>
+  </article>
+</div>
+</section>

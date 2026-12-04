@@ -1,0 +1,272 @@
+{% extends "hk/base.html" %}
+{% block content %}
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">黑客松 · 賽道二｜AI for Trust &amp; Safety：AI 金融信任與安全</p>
+      <h1>讓 AI 的財務計算，在算錯之前先停下來</h1>
+      <p class="lead only-pro">VerifiQuant 是放在 AI 與財務決策之間的一層驗證。AI 讀題、寫程式。要不要採用它的答案，由事先寫好、可以重跑的檢查決定。每一次只有三種出口：回答、澄清、拒答。每個出口都附一份 JSON 稽核紀錄，人和其他 AI agent 都讀得懂。</p>
+      <p class="lead only-learn">你問 AI 一個存錢或貸款的問題，它會很有把握地給你一個數字。這個數字可能是錯的，而且它不會告訴你。這個網站示範怎麼讓 AI 在不確定的時候停下來問你，並把它做過的每個決定攤開給你看。</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#pitch">黑客松提案一頁看懂</a>
+        <a class="btn btn-ghost" href="#tiers">看三種保證等級</a>
+        <a class="btn btn-ghost only-pro" href="{{ url_for('hackathon.agent') }}">給 AI agent 的介面</a>
+        <a class="btn btn-ghost only-learn" href="#why">先看 AI 為什麼會算錯</a>
+      </div>
+    </div>
+
+    <aside class="proof" aria-label="同一題問三次的實測">
+      <p class="eyebrow">同一題，直接問 AI 三次</p>
+      <p class="q">每月存 5,000 元，年利率 2%，存 10 年，最後有多少？</p>
+      <div class="tries">
+        <div class="try"><div class="k">第一次</div><div class="v">661,170.59</div></div>
+        <div class="try"><div class="k">第二次</div><div class="v">663,026.34</div></div>
+        <div class="try"><div class="k">第三次</div><div class="v">662,997</div></div>
+      </div>
+      <p class="eyebrow" style="margin-top:4px">用程式計算並通過驗證</p>
+      <div class="verified">
+        <div class="pill"><div class="k">每月月底存</div><div class="v">663,598.30</div></div>
+        <div class="pill"><div class="k">每月月初存</div><div class="v">664,704.30</div></div>
+      </div>
+      <p class="note">三次回答每次都不一樣，也都對不上任何一種讀法。題目沒有說月初還是月底存，AI 寫的四份程式全部默默選了月底，沒有一份提出來問。2026-10-29 以 Gemini 2.5 Flash 實測。</p>
+    </aside>
+  </div>
+</section>
+
+{% include "hk/pitch.html" %}
+
+<section class="section" id="why">
+  <div class="wrap">
+    <h2>危險的不是答錯，是很有自信地答錯</h2>
+    <p class="sub only-pro">金融計算的錯誤，多半不是算術。是 AI 在證據不夠時仍然給出一個數字，而這個數字看起來和正確答案一樣合理。我們把這類問題分成三種，每一種都有該有的正確行為。</p>
+    <p class="sub only-learn">AI 算錯錢，通常不是加減乘除算錯。是題目少了資訊、數字不合理，或有一件事沒說清楚，AI 卻自己猜了一個答案。下面三種情況，各舉一個生活裡的例子。</p>
+
+    <div class="gaps">
+      <article class="gap">
+        <span class="letter">F · 缺輸入</span>
+        <h3>需要的數字，題目沒給</h3>
+        <p class="eg only-pro">算股東權益報酬率，題目只有淨利，沒有期初權益。</p>
+        <p class="eg only-learn">問房貸每月要繳多少，卻沒說貸款年限。</p>
+        <p class="right">正確行為：指出缺哪一個欄位，請人補上。不能自己編一個。</p>
+      </article>
+      <article class="gap">
+        <span class="letter">E · 不合理</span>
+        <h3>數字有給，但不可能成立</h3>
+        <p class="eg only-pro">兩項資產的相關係數填了 1.4。相關係數只能在 −1 到 1 之間。</p>
+        <p class="eg only-learn">年利率寫成 200%，多半是把 2% 打錯了。</p>
+        <p class="right">正確行為：停下來提醒，不照著算。</p>
+      </article>
+      <article class="gap">
+        <span class="letter">I · 沒說清楚</span>
+        <h3>數字都在，但有一個慣例會改變答案</h3>
+        <p class="eg only-pro">年金每期月初還是月底支付；權益用期初還是期末餘額。</p>
+        <p class="eg only-learn">每月存錢是月初存還是月底存。差一點點，但答案就不一樣。</p>
+        <p class="right">正確行為：問清楚。差異很小時，可以照算但標出採用的讀法。</p>
+      </article>
+    </div>
+
+    <div class="teach only-learn" style="margin-top:18px">
+      <span class="tag">教學</span>
+      <h3>什麼是慣例？</h3>
+      <p>財務計算裡有很多事沒有唯一的對錯，要事先約定。例如存款是月初還是月底存，年利率要直接除以 12，還是換算成每月的實際利率。約定不同，算出來的數字就不同，而且每一個都看起來很合理。這就是 AI 最容易默默猜錯、你也最難發現的地方。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tiers">
+  <div class="wrap">
+    <h2>三種保證等級，依風險選擇</h2>
+    <p class="sub only-pro">同一個問題可以用不同強度的方法驗證。保證越強，事前要準備的越多，適用範圍也越窄。三種我們都實作出來，讓使用者依照決策的風險選擇。</p>
+    <p class="sub only-learn">要相信 AI 算出來的數字，有三種不同嚴格程度的做法。越嚴格越可靠，但能回答的問題也越少。</p>
+
+    <div class="tiers">
+      <article class="tier black">
+        <span class="kicker">等級一 · 黑盒</span>
+        <h3>從外面驗 AI 寫的程式</h3>
+        <dl>
+          <div><dt>AI 做什麼</dt><dd>讀題，寫好幾份程式。</dd></div>
+          <div><dt>怎麼驗</dt><dd>不讀 AI 的解釋，只看程式的行為：跑過一組一定要成立的條件，換輸入重跑，再由另一份程式用不同方法重算。</dd></div>
+          <div><dt>通過代表</dt><dd>沒有找到違反。這只證明必要條件成立。</dd></div>
+          <div><dt>抓不到</dt><dd>所有程式犯同一個錯，而且條件剛好沒覆蓋。</dd></div>
+        </dl>
+        <div class="foot">
+          <span class="status live">可試用</span>
+          <a class="btn btn-primary" href="{{ url_for('hackathon.blackbox') }}">看黑盒</a>
+        </div>
+      </article>
+
+      <article class="tier white">
+        <span class="kicker">等級二 · 白盒</span>
+        <h3>讓 AI 交代每一個財務決定</h3>
+        <dl>
+          <div><dt>AI 做什麼</dt><dd>寫程式時附一本決策帳本：每個慣例選了什麼、依據是題目還是自己假設、在哪一行實作。</dd></div>
+          <div><dt>怎麼驗</dt><dd>把每個交代過的決定翻轉重跑，答案必須跟著變。錨點和宣告相反就退件。會改變答案卻沒交代的位置，會被找出來。</dd></div>
+          <div><dt>通過代表</dt><dd>每一個會改變答案的決定都看得見，而且由題目、使用者或審核者決定。</dd></div>
+          <div><dt>抓不到</dt><dd>詞彙表還沒涵蓋的慣例。</dd></div>
+        </dl>
+        <div class="foot">
+          <span class="status live">示範與即時都可試用</span>
+          <a class="btn btn-ghost" href="{{ url_for('hackathon.whitebox') }}#console">試白盒</a>
+        </div>
+      </article>
+
+      <article class="tier cert">
+        <span class="kicker">等級三 · 認證合約</span>
+        <h3>事先審過的計算，驗證過的修補</h3>
+        <dl>
+          <div><dt>AI 做什麼</dt><dd>只從合約庫選一份合約，把題目的數字填進欄位。</dd></div>
+          <div><dt>怎麼驗</dt><dd>計算用事先審過的程式。必填欄位、合理範圍、需要澄清的慣例都寫在合約裡，由程式檢查。澄清後要改計算，只能套用事先宣告、通過 AST 範圍與數值驗證的修補。</dd></div>
+          <div><dt>通過代表</dt><dd>計算路徑事前被審過，修改有數學驗證。</dd></div>
+          <div><dt>抓不到</dt><dd>合約庫外的題型。這時會拒答，不會硬算。</dd></div>
+        </dl>
+        <div class="foot">
+          <span class="status live">可試用</span>
+          <a class="btn btn-ghost" href="{{ url_for('hackathon.certified') }}">試驗證過的修補</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="teach only-learn" style="margin-top:18px">
+      <span class="tag">教學</span>
+      <h3>用查帳來比喻</h3>
+      <p><b>黑盒</b>像不看帳本，只抽查幾筆結果合不合理。<b>白盒</b>像要求會計把每一個判斷寫進工作底稿，查帳的人再逐條重算。<b>認證合約</b>像只准用事先審過的公式表，要換公式得經過核准。三種都有用，差在你願意花多少準備，換多少把握。</p>
+    </div>
+
+    <div class="stack only-pro" style="margin-top:30px">
+      <h3>三種等級並排</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th></th><th>黑盒</th><th>白盒</th><th>認證合約</th></tr></thead>
+          <tbody>
+            <tr><td><b>誰寫計算</b></td><td>AI</td><td>AI</td><td>人事先審過</td></tr>
+            <tr><td><b>適用範圍</b></td><td>寬，每種題型一張不變量卡</td><td>寬，另需慣例詞彙表</td><td>合約庫內，每種題型一份完整合約</td></tr>
+            <tr><td><b>證據</b></td><td>不變量、換輸入重跑、獨立重算</td><td>黑盒的全部檢查，加上逐條決策驗證</td><td>審過的程式、欄位與範圍檢查、驗證過的修補</td></tr>
+            <tr><td><b>失敗時的樣子</b></td><td>可能安靜地錯</td><td>錯的決定會被看見</td><td>庫外拒答</td></tr>
+            <tr><td><b>人在哪裡介入</b></td><td>澄清題目沒說的慣例</td><td>審核 AI 自己假設的決定</td><td>澄清，並事先審合約</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section only-pro" id="measured">
+  <div class="wrap">
+    <h2>目前量到的</h2>
+    <p class="sub">陷阱題上的漏抓率：系統沒有攔下、直接給出數字的比例，越低越好。測試集 77 題，涵蓋缺輸入、不合理、沒說清楚與超出範圍。模型都是 Gemini 2.5 Flash。</p>
+    <div class="bars" role="img" aria-label="漏抓率：沒有檢查的 AI 寫程式 49.4%，黑盒 29.0%，提示 AI 可以拒答 19.9%，認證合約 7.4%">
+      <div class="bar"><span>AI 寫程式，沒有任何檢查</span><div class="track"><div class="fill" style="width:49.4%;--w:49.4%"></div><span class="val" style="--w:49.4%">49.4%</span></div></div>
+      <div class="bar"><span>黑盒 harness</span><div class="track"><div class="fill black" style="width:29%"></div><span class="val" style="--w:29%">29.0%</span></div></div>
+      <div class="bar"><span>提示 AI 可以拒答</span><div class="track"><div class="fill" style="width:19.9%"></div><span class="val" style="--w:19.9%">19.9%</span></div></div>
+      <div class="bar"><span>認證合約</span><div class="track"><div class="fill cert" style="width:7.4%"></div><span class="val" style="--w:7.4%">7.4%</span></div></div>
+    </div>
+    <div class="callout" style="margin-top:22px">
+      <h3>怎麼讀這張圖</h3>
+      <p>陷阱題由合約庫的規則衍生，尚未人工複核，所以認證合約這一級有主場優勢。黑盒目前還輸給只靠提示詞的做法。原因已經找到三個：沒有警告通道，流程會繞過模型自己的拒答，自動產生的卡片沒有合理範圍檢查。白盒已接上即時 Gemini，但還沒有在固定題組上量漏抓率。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="human">
+  <div class="wrap">
+    <h2>人機協作：只有三種出口</h2>
+    <p class="sub only-pro">每次執行的結果只會落在三個出口之一。每個出口的觸發條件都可以檢查，而不是由模型的信心分數決定。</p>
+    <p class="sub only-learn">系統每次只會做三件事之一。它會問你問題，是因為有些事只有你知道。</p>
+    <div class="exits">
+      <div class="exit answer"><span class="name">回答</span><p>給出數字，並附上採用的讀法、通過的檢查與程式的雜湊值。</p></div>
+      <div class="exit ask"><span class="name">澄清</span><p>指出缺哪一個欄位，或哪一個慣例沒說清楚。可以的話，附上每一種讀法驗證過的答案，讓人選。</p></div>
+      <div class="exit abstain"><span class="name">拒答</span><p>說明原因，例如超出合約庫，或沒有程式通過驗證。拒答不是錯誤，是系統知道自己不該答。</p></div>
+    </div>
+    <div class="teach only-learn" style="margin-top:18px">
+      <span class="tag">教學</span>
+      <h3>為什麼它要問我？</h3>
+      <p>如果你是月初存錢，答案會比月底存多一千多元。這件事 AI 猜不到，也不該猜。猜錯的數字看起來一樣合理，你不會發現。所以系統選擇停下來問你，而不是給你一個漂亮但可能錯的數字。</p>
+    </div>
+    <div class="stack only-pro" style="margin-top:22px">
+      <h3>給串接的 AI agent 的三條規則</h3>
+      <ol class="rules">
+        <li>出口是澄清時，把問題交給人或有權限的資料來源。agent 不可以自己挑一個選項。</li>
+        <li>把答案交給使用者時，一起帶上採用的讀法，讓人看得見答案建立在什麼假設上。</li>
+        <li>拒答不是故障。不要換個說法重問，直到系統回答為止。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="json">
+  <div class="wrap split">
+    <div class="stack">
+      <h2>不只回傳一個數字</h2>
+      <p class="only-pro">金融裡一個沒有來源的數字無法被稽核。每個出口都回傳結構化 JSON：答案與單位、採用的讀法與由誰決定、通過與沒通過的檢查、需要人回答的問題、執行的程式雜湊與模型呼叫次數。下游的風控系統、審計流程或另一個 AI agent 都能直接讀。</p>
+      <p class="only-learn">除了數字，系統還會留下一份紀錄：用了哪些數字、做了哪些假設、誰決定的、檢查了什麼。就像收據，之後有人問起，可以一條一條對。</p>
+      <div><a class="btn btn-ghost" href="{{ url_for('hackathon.agent') }}">看 API 與 JSON 格式</a></div>
+    </div>
+    <pre class="code" aria-label="JSON 範例"><span class="c">// 規劃中的統一格式 vq.assurance/v0（節錄）</span>
+{
+  <span class="k">"tier"</span>: <span class="s">"blackbox"</span>,
+  <span class="k">"exit"</span>: <span class="s">"clarify"</span>,
+  <span class="k">"questions"</span>: [{
+    <span class="k">"axis"</span>: <span class="s">"payment_timing"</span>,
+    <span class="k">"options"</span>: [
+      { <span class="k">"choice"</span>: <span class="s">"end"</span>,   <span class="k">"value"</span>: 663598.30 },
+      { <span class="k">"choice"</span>: <span class="s">"begin"</span>, <span class="k">"value"</span>: 664704.30 }
+    ]
+  }],
+  <span class="k">"checks"</span>: [
+    { <span class="k">"id"</span>: <span class="s">"zero_rate_sum"</span>, <span class="k">"passed"</span>: true },
+    { <span class="k">"id"</span>: <span class="s">"one_more_year"</span>, <span class="k">"passed"</span>: true }
+  ],
+  <span class="k">"audit"</span>: { <span class="k">"program_sha256"</span>: <span class="s">"…"</span>, <span class="k">"model_calls"</span>: 6 }
+}</pre>
+  </div>
+</section>
+
+<section class="section" id="limits">
+  <div class="wrap narrow stack">
+    <h2>我們不主張的事</h2>
+    <ul class="plain">
+      <li>不主張答案一定正確。通過檢查只代表沒有找到違反。</li>
+      <li>不主張取代人工審核。設計目標是把需要人判斷的地方挑出來，交給人。</li>
+      <li>合約庫外的問題會拒答。能回答的範圍變小，是換取把握的代價。</li>
+      <li>目前的數字來自我們自己的題組，換成外部題目還在驗證。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="status">
+  <div class="wrap">
+    <h2>進度</h2>
+    <p class="sub">網站先上線，再一步步擴充。</p>
+    <div class="roadmap">
+      <div class="col">
+        <h3><span class="status live">已上線</span></h3>
+        <ul class="plain">
+          <li>黑盒主控台：示範模式與即時 Gemini</li>
+          <li>認證合約：即時診斷與驗證過的修補</li>
+          <li>白盒決策帳本 v0：八個示範例子與即時 Gemini，人可以同意、改選、補宣告、補數字</li>
+          <li>機構版與教學版兩種閱讀模式</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3><span class="status wip">建置中</span></h3>
+        <ul class="plain">
+          <li>白盒在固定題組上量帳本完整度與漏抓率</li>
+          <li>黑盒與認證合約改用白盒的 JSON 輸出格式</li>
+          <li>教學版的隨意提問</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3><span class="status plan">下一步</span></h3>
+        <ul class="plain">
+          <li>給 AI agent 的工具介面（MCP）</li>
+          <li>同一題在三個等級上並排比較</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('hackathon.static', filename='pitch.js', v=asset_version) }}"></script>{% endblock %}

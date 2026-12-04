@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{% block title %}VerifiQuant · AI 金融信任與安全{% endblock %}</title>
+  <meta name="description" content="{% block description %}讓 AI 的財務計算在算錯之前先停下來：回答、澄清或拒答，每個出口附可稽核的 JSON 紀錄。黑盒、白盒、認證合約三種保證等級。{% endblock %}" />
+  <meta property="og:title" content="VerifiQuant · AI 金融信任與安全" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="{{ url_for('hackathon.static', filename='hk.css', v=asset_version) }}" />
+</head>
+<body class="mode-{{ hk_mode }}">
+  <header class="hk-top">
+    <div class="wrap top-row">
+      <a class="brand" href="{{ url_for('hackathon.index') }}">
+        <span class="logo">VQ</span>
+        <span>VerifiQuant<small>AI 金融信任與安全</small></span>
+      </a>
+      <nav class="hk-nav" aria-label="主要">
+        {% for key, label in hk_nav %}
+        <a href="{{ url_for('hackathon.' ~ key) }}" class="{% if active == key %}active{% endif %}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="mode-switch" role="group" aria-label="閱讀模式">
+        <button type="button" data-mode="pro" aria-pressed="{{ 'true' if hk_mode == 'pro' else 'false' }}" title="給金融機構與開發者">機構版</button>
+        <button type="button" data-mode="learn" aria-pressed="{{ 'true' if hk_mode == 'learn' else 'false' }}" title="給一般使用者，附教學說明">教學版</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="hk-foot">
+    <div class="wrap">
+      <span>VerifiQuant · 黑客松展示版 · 賽道二 AI for Trust &amp; Safety</span>
+      <span>頁面上的數字都附量測條件。示範用的題目與程式碼會持續更新。</span>
+    </div>
+  </footer>
+  <script src="{{ url_for('hackathon.static', filename='hk.js', v=asset_version) }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
